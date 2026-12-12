@@ -1,5 +1,6 @@
 import sys
 import types
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -56,6 +57,25 @@ def _coordinator_with_states(values):
     coordinator = object.__new__(ElysiumExecutionCoordinator)
     coordinator.hass = SimpleNamespace(states=_States(values))
     return coordinator
+
+
+@pytest.mark.asyncio
+async def test_local_sensor_goal_reports_only_available_ha_state():
+    api = SimpleNamespace(
+        local_sensor_goals=AsyncMock(return_value=[
+            {"goal_id": "goal-1", "entity_id": "sensor.washer_power", "metric_code": "state"},
+            {"goal_id": "goal-2", "entity_id": "sensor.offline", "metric_code": "state"},
+        ]),
+        report_local_sensor_goal=AsyncMock(),
+    )
+    coordinator = _coordinator_with_states(["42", "unavailable"])
+    coordinator._api = api
+    coordinator._manual_poll_override = lambda: 0
+    coordinator.update_interval = timedelta(minutes=10)
+
+    assert await coordinator._process_local_sensor_goals() == 1
+    api.report_local_sensor_goal.assert_awaited_once_with("goal-1", "42")
+    assert coordinator.update_interval == timedelta(seconds=60)
 
 
 @pytest.mark.asyncio

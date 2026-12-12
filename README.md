@@ -56,6 +56,12 @@ token is *obtained*, not what it is.
 **Settings → Devices & Services → Elysium → Configure**, then enter a new code
 from the app. Leave the code field empty to change only the service URLs.
 
+For local Home Assistant sensor goals, set **Habit service URL** to the API
+gateway serving `/api/habits/goals` (production default:
+`https://api.elysiumecosystem.eu`). The paired agent reads HA states on the hub
+and reports them under its Central Unit identity on each poll. Existing
+pairings keep their credential when this URL is added by an upgrade.
+
 Asking the app for a new code invalidates the previous one, which is also how
 you revoke a code you typed somewhere you should not have.
 

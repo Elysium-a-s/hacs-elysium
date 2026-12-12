@@ -102,7 +102,39 @@ class ElysiumExecutionCoordinator(DataUpdateCoordinator[dict[str, int]]):
 
         relocked = await self._process_due_sessions()
         executed = await self._process_pending_executions()
-        return {"relocked": relocked, "executed": executed}
+        verified = await self._process_local_sensor_goals()
+        return {"relocked": relocked, "executed": executed, "sensor_checked": verified}
+
+    async def _process_local_sensor_goals(self) -> int:
+        try:
+            goals = await self._api.local_sensor_goals()
+        except ElysiumAuthError:
+            raise
+        except ElysiumApiError as error:
+            _LOGGER.warning("Could not fetch local sensor goals: %s", error)
+            return 0
+        if goals and self._manual_poll_override() == 0 and self.update_interval > FALLBACK_POLL_INTERVAL:
+            self.update_interval = FALLBACK_POLL_INTERVAL
+        checked = 0
+        for goal in goals:
+            goal_id = goal.get("goal_id")
+            entity_id = goal.get("entity_id")
+            if not goal_id or not isinstance(entity_id, str):
+                continue
+            state = self.hass.states.get(entity_id)
+            if state is None:
+                continue
+            value = str(state.state).strip()
+            if not value or value.lower() in {"unknown", "unavailable", "none", "null"}:
+                continue
+            try:
+                await self._api.report_local_sensor_goal(str(goal_id), value)
+                checked += 1
+            except ElysiumAuthError:
+                raise
+            except ElysiumApiError as error:
+                _LOGGER.warning("Could not report local sensor goal %s: %s", goal_id, error)
+        return checked
 
     async def _process_due_sessions(self) -> int:
         try:

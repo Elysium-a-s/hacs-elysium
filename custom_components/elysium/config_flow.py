@@ -9,11 +9,13 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .const import (
     CONF_AGENT_TOKEN,
     CONF_BEHAVIOR_URL,
+    CONF_HABIT_URL,
     CONF_INTEGRATION_URL,
     CONF_PAIRING_CODE,
     CONF_POLL_INTERVAL_SECONDS,
     CONF_REWARD_URL,
     DEFAULT_BEHAVIOR_URL,
+    DEFAULT_HABIT_URL,
     DEFAULT_INTEGRATION_URL,
     DEFAULT_POLL_INTERVAL_SECONDS,
     DEFAULT_REWARD_URL,
@@ -29,6 +31,7 @@ SCHEMA = vol.Schema(
         vol.Optional(CONF_INTEGRATION_URL, default=DEFAULT_INTEGRATION_URL): str,
         vol.Optional(CONF_REWARD_URL, default=DEFAULT_REWARD_URL): str,
         vol.Optional(CONF_BEHAVIOR_URL, default=DEFAULT_BEHAVIOR_URL): str,
+        vol.Optional(CONF_HABIT_URL, default=DEFAULT_HABIT_URL): str,
     }
 )
 
@@ -87,6 +90,10 @@ class ElysiumOptionsFlow(config_entries.OptionsFlow):
                 vol.Optional(
                     CONF_BEHAVIOR_URL,
                     default=current.get(CONF_BEHAVIOR_URL, DEFAULT_BEHAVIOR_URL),
+                ): str,
+                vol.Optional(
+                    CONF_HABIT_URL,
+                    default=current.get(CONF_HABIT_URL, DEFAULT_HABIT_URL),
                 ): str,
                 vol.Optional(
                     CONF_POLL_INTERVAL_SECONDS,

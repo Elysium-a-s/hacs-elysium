@@ -12,6 +12,7 @@ CONF_PAIRING_CODE = "pairing_code"
 CONF_INTEGRATION_URL = "integration_base_url"
 CONF_REWARD_URL = "reward_base_url"
 CONF_BEHAVIOR_URL = "behavior_base_url"
+CONF_HABIT_URL = "habit_base_url"
 # 0 znamená adaptívny interval riadený backendom. Kladná hodnota je vedomý
 # manuálny override z Options Flow a používa sa pre každý poll.
 CONF_POLL_INTERVAL_SECONDS = "poll_interval_seconds"
@@ -25,3 +26,4 @@ MAX_POLL_INTERVAL_SECONDS = 3600
 DEFAULT_INTEGRATION_URL = "https://integration-service-l7fn.onrender.com"
 DEFAULT_REWARD_URL = "https://reward-service-f71p.onrender.com"
 DEFAULT_BEHAVIOR_URL = "https://behavior-engine.onrender.com"
+DEFAULT_HABIT_URL = "https://api.elysiumecosystem.eu"
