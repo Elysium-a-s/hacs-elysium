@@ -20,6 +20,7 @@ from homeassistant.core import HomeAssistant
 from .const import (
     CONF_AGENT_TOKEN,
     CONF_BEHAVIOR_URL,
+    CONF_HABIT_URL,
     CONF_INTEGRATION_URL,
     CONF_REWARD_URL,
     DOMAIN,
@@ -27,7 +28,7 @@ from .const import (
 
 # Adresy áno, credentialy nie. Adresa je to prvé, čo treba pri „hub nič
 # nerobí" overiť, a nie je to tajomstvo — je predvyplnená v kóde.
-SAFE_KEYS = (CONF_INTEGRATION_URL, CONF_REWARD_URL, CONF_BEHAVIOR_URL)
+SAFE_KEYS = (CONF_INTEGRATION_URL, CONF_REWARD_URL, CONF_BEHAVIOR_URL, CONF_HABIT_URL)
 
 
 def _describe_credential(value: Any) -> dict[str, Any]:

@@ -59,6 +59,22 @@ def _coordinator_with_states(values):
 
 
 @pytest.mark.asyncio
+async def test_local_sensor_goal_reports_only_available_ha_state():
+    api = SimpleNamespace(
+        local_sensor_goals=AsyncMock(return_value=[
+            {"goal_id": "goal-1", "entity_id": "sensor.washer_power", "metric_code": "state"},
+            {"goal_id": "goal-2", "entity_id": "sensor.offline", "metric_code": "state"},
+        ]),
+        report_local_sensor_goal=AsyncMock(),
+    )
+    coordinator = _coordinator_with_states(["42", "unavailable"])
+    coordinator._api = api
+
+    assert await coordinator._process_local_sensor_goals() == 1
+    api.report_local_sensor_goal.assert_awaited_once_with("goal-1", "42")
+
+
+@pytest.mark.asyncio
 async def test_completed_execution_is_journaled_before_backend_ack():
     api = SimpleNamespace(
         pending_executions=AsyncMock(return_value=[{

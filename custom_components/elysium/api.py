@@ -30,12 +30,14 @@ class ElysiumApi:
         integration_base_url: str,
         reward_base_url: str,
         behavior_base_url: str,
+        habit_base_url: str,
         agent_token: str,
     ) -> None:
         self._session = session
         self._integration = integration_base_url.rstrip("/")
         self._reward = reward_base_url.rstrip("/")
         self._behavior = behavior_base_url.rstrip("/")
+        self._habit = habit_base_url.rstrip("/")
         self._agent_token = agent_token
         self._access_token: str | None = None
         self._access_expires_at: float = 0.0
@@ -139,6 +141,18 @@ class ElysiumApi:
             "GET", f"{self._behavior}/api/behavior/action-executions/pending"
         )
         return (payload or {}).get("items", [])
+
+    async def local_sensor_goals(self) -> list[dict[str, Any]]:
+        payload = await self._request(
+            "GET", f"{self._habit}/api/habits/goals/agent/local-sensor-goals"
+        )
+        return (payload or {}).get("items", [])
+
+    async def report_local_sensor_goal(self, goal_id: str, value: str) -> None:
+        await self._request(
+            "POST", f"{self._habit}/api/habits/goals/agent/local-sensor-goals/{goal_id}/evaluate",
+            {"value": value},
+        )
 
     async def report_execution(
         self, execution_id: str, succeeded: bool, error_message: str | None = None

@@ -10,9 +10,11 @@ from .api import ElysiumApi
 from .const import (
     CONF_AGENT_TOKEN,
     CONF_BEHAVIOR_URL,
+    CONF_HABIT_URL,
     CONF_INTEGRATION_URL,
     CONF_REWARD_URL,
     DEFAULT_BEHAVIOR_URL,
+    DEFAULT_HABIT_URL,
     DEFAULT_INTEGRATION_URL,
     DEFAULT_REWARD_URL,
     DOMAIN,
@@ -303,6 +305,7 @@ async def _async_start_execution(hass: HomeAssistant, entry) -> None:
         integration_base_url=config.get(CONF_INTEGRATION_URL) or DEFAULT_INTEGRATION_URL,
         reward_base_url=config.get(CONF_REWARD_URL) or DEFAULT_REWARD_URL,
         behavior_base_url=config.get(CONF_BEHAVIOR_URL) or DEFAULT_BEHAVIOR_URL,
+        habit_base_url=config.get(CONF_HABIT_URL) or DEFAULT_HABIT_URL,
         agent_token=agent_token,
     )
     coordinator = ElysiumExecutionCoordinator(
