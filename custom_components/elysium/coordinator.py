@@ -113,6 +113,8 @@ class ElysiumExecutionCoordinator(DataUpdateCoordinator[dict[str, int]]):
         except ElysiumApiError as error:
             _LOGGER.warning("Could not fetch local sensor goals: %s", error)
             return 0
+        if goals and self._manual_poll_override() == 0 and self.update_interval > FALLBACK_POLL_INTERVAL:
+            self.update_interval = FALLBACK_POLL_INTERVAL
         checked = 0
         for goal in goals:
             goal_id = goal.get("goal_id")

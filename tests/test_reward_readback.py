@@ -1,5 +1,6 @@
 import sys
 import types
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -69,9 +70,12 @@ async def test_local_sensor_goal_reports_only_available_ha_state():
     )
     coordinator = _coordinator_with_states(["42", "unavailable"])
     coordinator._api = api
+    coordinator._manual_poll_override = lambda: 0
+    coordinator.update_interval = timedelta(minutes=10)
 
     assert await coordinator._process_local_sensor_goals() == 1
     api.report_local_sensor_goal.assert_awaited_once_with("goal-1", "42")
+    assert coordinator.update_interval == timedelta(seconds=60)
 
 
 @pytest.mark.asyncio
